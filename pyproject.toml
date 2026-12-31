@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vitesse-limite"
+version = "0.1.0"
+description = "Vitesse limite de chute d'une sphère dans un fluide visqueux"
+requires-python = ">=3.9"
+dependencies = ["scipy"]
+
+[project.optional-dependencies]
+graphique = ["matplotlib"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

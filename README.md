@@ -1,0 +1,89 @@
+# Vitesse limite d'une sphère dans un fluide visqueux
+
+Calcule la vitesse limite d'une sphère en chute (ou en montée) dans un fluide au
+repos, ainsi que le nombre de Reynolds, le coefficient de traînée et le régime
+d'écoulement.
+
+## Modèle
+
+À la vitesse limite, la traînée équilibre le poids apparent :
+
+$$\frac{1}{2}\,\rho_f\,v_t^2\,C_d\,\frac{\pi d^2}{4} = \frac{\pi d^3}{6}\,|\rho_s-\rho_f|\,g$$
+
+Avec $Re = \rho_f v_t d/\mu$, il reste une seule inconnue, $Re$ :
+
+$$C_d(Re)\,Re^2 = \frac{4}{3}\,Ar, \qquad Ar = \frac{\rho_f\,|\rho_s-\rho_f|\,g\,d^3}{\mu^2}$$
+
+| Régime | Domaine | $C_d$ |
+|---|---|---|
+| Stokes | $Re < 0.1$ | $\frac{24}{Re}\,(1 + 0.15\,Re^{0.687})$ (Schiller-Naumann) |
+| Intermédiaire | $0.1 \le Re < 1000$ | même formule |
+| Newton | $Re \ge 1000$ | $0.44$ |
+
+L'équation est résolue par la méthode de Brent (`scipy.optimize.brentq`) sur
+l'intervalle $[0,\ 1.01\,Ar/18]$. La borne $Ar/18$ est la solution de Stokes, qui
+majore toujours $Re$.
+
+## Installation
+
+Python 3.9 ou plus récent. Depuis la racine du projet :
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,graphique]"
+```
+
+`dev` installe pytest et `graphique` installe matplotlib ; le calcul seul ne
+demande que scipy.
+
+## Utilisation
+
+Toutes les grandeurs sont en unités SI.
+
+```bash
+python -m vitesse_limite --d 0.02 --rho-s 2700 --rho-f 1000 --mu 1e-3
+```
+
+```
+Sens du mouvement  : chute
+Vitesse limite     : 1.005 m/s
+Nombre de Reynolds : 2.011e+04
+Coefficient Cd     : 0.44
+Régime             : Newton
+Itérations         : 20
+Résidu relatif     : 6.2e-14
+```
+
+Options : `--g` change la pesanteur (9.81 m/s² par défaut) et
+`--graphique cd.png` enregistre la courbe $C_d(Re)$ avec le point de fonctionnement.
+
+Depuis Python :
+
+```python
+from vitesse_limite.solveur import calculer_vitesse_limite
+
+resultat = calculer_vitesse_limite(d=0.02, rho_s=2700, rho_f=1000, mu=1e-3)
+print(resultat.vitesse, resultat.regime)
+```
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+Ils comparent le solveur aux solutions analytiques de Stokes et de Newton et à des
+cas calculés à la main, puis vérifient l'équilibre des forces et les cas limites.
+
+## Limites
+
+- Le résidu affiché mesure l'erreur numérique, pas celle du modèle : les
+  corrélations de $C_d$ ne sont précises qu'à quelques pour cent.
+- $C_d$ saute de 0.4 % à $Re = 1000$. Si la solution tombe dans ce saut, le résidu
+  peut atteindre 0.4 %.
+- Au-delà de $Re = 2 \times 10^5$ (crise de traînée), le résultat est affiché avec un
+  avertissement, mais il n'est plus valable.
+- Une sphère légère qui monte peut osciller et aller moins vite que prévu.
+- La sphère est supposée lisse, rigide et isolée, loin de toute paroi.

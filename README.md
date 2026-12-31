@@ -22,7 +22,8 @@ $$C_d(Re)\,Re^2 = \frac{4}{3}\,Ar, \qquad Ar = \frac{\rho_f\,|\rho_s-\rho_f|\,g\
 
 L'équation est résolue par la méthode de Brent (`scipy.optimize.brentq`) sur
 l'intervalle $[0,\ 2\sqrt{(4/3)\,Ar/0.438}]$. Comme $C_d \ge 0.438$ partout, la
-solution vérifie $Re \le \sqrt{(4/3)\,Ar/0.438}$ : elle est toujours encadrée.
+solution, quand elle existe, vérifie $Re \le \sqrt{(4/3)\,Ar/0.438}$ : elle est donc
+encadrée. Le cas sans solution exacte est décrit dans les [limites](#limites).
 
 ## Installation
 
@@ -56,6 +57,8 @@ Itérations         : 9
 Résidu relatif     : 0.0e+00
 ```
 
+Le résidu mesure l'erreur numérique, pas la précision physique du résultat.
+
 Options : `--g` change la pesanteur (9.81 m/s² par défaut) et
 `--graphique cd.png` enregistre la courbe $C_d(Re)$ avec le point de fonctionnement.
 
@@ -77,10 +80,14 @@ python -m pytest
 Ils comparent le solveur aux solutions analytiques de Stokes et de Newton et à des
 cas calculés à la main, puis vérifient l'équilibre des forces et les cas limites.
 
+Ils vérifient la résolution du modèle, pas son accord avec l'expérience : aucune
+comparaison à des mesures n'a été faite.
+
 ## Limites
 
-- Le résidu affiché mesure l'erreur numérique, pas celle du modèle : les
-  corrélations de $C_d$ ne sont précises qu'à quelques pour cent.
+- La corrélation de Schiller-Naumann est précise à environ 5 %.
+- Dans le régime de Newton, $C_d = 0.44$ est une valeur moyenne : l'écart au $C_d$
+  réel peut atteindre environ 15 %, soit 7 % sur la vitesse.
 - $C_d$ saute de 0.4 % à $Re = 1000$. Si l'équilibre tombe dans ce saut, il n'y a pas
   de solution exacte : le programme renvoie $Re = 1000$, avec 0 itération et un
   résidu d'au plus 0.4 %.

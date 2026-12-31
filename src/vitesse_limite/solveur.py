@@ -9,6 +9,7 @@ from scipy.optimize import brentq
 from vitesse_limite import physique
 
 TOLERANCE = 1e-12  # tolérance relative sur Re
+CD_MIN = 0.438  # minorant de Cd(Re), dont le minimum vaut 0.4383
 
 
 @dataclass(frozen=True)
@@ -36,40 +37,31 @@ def valider_entrees(**grandeurs):
 
 def resoudre_reynolds(ar):
     """Résout Cd(Re) Re² = (4/3) Ar ; renvoie (Re, nombre d'itérations)."""
-    cible = 4 / 3 * ar
+    if ar <= 0:
+        raise ValueError("Ar doit être strictement positif")
 
-    def ecart(re):
-        if re == 0:
-            return -cible  # Cd diverge en 0, mais Cd Re² tend vers 0
+    cible = (4 / 3) * ar
+
+    def f(re):
+        # La limite de Cd(Re) Re² en 0 vaut 0, même si Cd(0) est indéfini.
+        if re == 0.0:
+            return -cible
         return physique.coefficient_trainee(re) * re**2 - cible
 
-    # Ar/18 est la solution de Stokes, qui majore Re. La marge de 1 % évite
-    # qu'un arrondi ne rende l'écart négatif à cette borne quand Re est minuscule.
-    re_max = 1.01 * ar / 18
+    # On compare les signes de part et d'autre du saut de Cd à Re = 1000.
+    re_saut = physique.RE_NEWTON
+    if f(math.nextafter(re_saut, 0.0)) < 0.0 < f(re_saut):
+        # Traînée trop faible juste avant le saut, trop forte juste après :
+        # pas de racine exacte, l'équilibre se situe à la frontière.
+        return re_saut, 0
+
+    # À la solution : cible = Cd(Re) Re² >= CD_MIN Re², donc
+    # Re <= sqrt(cible / CD_MIN) < 2 sqrt(cible / CD_MIN) = borne_sup.
+    borne_sup = 2.0 * math.sqrt(cible / CD_MIN)
 
     # xtol (tolérance absolue) est négligeable : seule rtol fixe la précision.
     re, bilan = brentq(
-        ecart, 0, re_max, xtol=1e-300, rtol=TOLERANCE, full_output=True
-    )
-    return re, bilan.iterations
-
-
-def resoudre_reynolds(ar):
-    """Résout Cd(Re) Re² = (4/3) Ar ; renvoie (Re, nombre d'itérations)."""
-    cible = 4 / 3 * ar
-
-    def ecart(re):
-        if re == 0:
-            return -cible  # Cd diverge en 0, mais Cd Re² tend vers 0
-        return physique.coefficient_trainee(re) * re**2 - cible
-
-    # Ar/18 est la solution de Stokes, qui majore Re. La marge de 1 % évite
-    # qu'un arrondi ne rende l'écart négatif à cette borne quand Re est minuscule.
-    re_max = 1.01 * ar / 18
-
-    # xtol (tolérance absolue) est négligeable : seule rtol fixe la précision.
-    re, bilan = brentq(
-        ecart, 0, re_max, xtol=1e-300, rtol=TOLERANCE, full_output=True
+        f, 0.0, borne_sup, xtol=5e-324, rtol=TOLERANCE, full_output=True
     )
     return re, bilan.iterations
 

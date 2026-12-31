@@ -21,8 +21,8 @@ $$C_d(Re)\,Re^2 = \frac{4}{3}\,Ar, \qquad Ar = \frac{\rho_f\,|\rho_s-\rho_f|\,g\
 | Newton | $Re \ge 1000$ | $0.44$ |
 
 L'équation est résolue par la méthode de Brent (`scipy.optimize.brentq`) sur
-l'intervalle $[0,\ 1.01\,Ar/18]$. La borne $Ar/18$ est la solution de Stokes, qui
-majore toujours $Re$.
+l'intervalle $[0,\ 2\sqrt{(4/3)\,Ar/0.438}]$. Comme $C_d \ge 0.438$ partout, la
+solution vérifie $Re \le \sqrt{(4/3)\,Ar/0.438}$ : elle est toujours encadrée.
 
 ## Installation
 
@@ -52,8 +52,8 @@ Vitesse limite     : 1.005 m/s
 Nombre de Reynolds : 2.011e+04
 Coefficient Cd     : 0.44
 Régime             : Newton
-Itérations         : 20
-Résidu relatif     : 6.2e-14
+Itérations         : 9
+Résidu relatif     : 0.0e+00
 ```
 
 Options : `--g` change la pesanteur (9.81 m/s² par défaut) et
@@ -81,8 +81,9 @@ cas calculés à la main, puis vérifient l'équilibre des forces et les cas lim
 
 - Le résidu affiché mesure l'erreur numérique, pas celle du modèle : les
   corrélations de $C_d$ ne sont précises qu'à quelques pour cent.
-- $C_d$ saute de 0.4 % à $Re = 1000$. Si la solution tombe dans ce saut, le résidu
-  peut atteindre 0.4 %.
+- $C_d$ saute de 0.4 % à $Re = 1000$. Si l'équilibre tombe dans ce saut, il n'y a pas
+  de solution exacte : le programme renvoie $Re = 1000$, avec 0 itération et un
+  résidu d'au plus 0.4 %.
 - Au-delà de $Re = 2 \times 10^5$ (crise de traînée), le résultat est affiché avec un
   avertissement, mais il n'est plus valable.
 - Une sphère légère qui monte peut osciller et aller moins vite que prévu.

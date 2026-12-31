@@ -1,28 +1,32 @@
 # Vitesse limite d'une sphère dans un fluide visqueux
 
+Terminal velocity of a sphere in a viscous fluid: a tested Python solver (Stokes, Schiller-Naumann and Newton drag), using Brent's method.
+
 Calcule la vitesse limite d'une sphère en chute (ou en montée) dans un fluide au
 repos, ainsi que le nombre de Reynolds, le coefficient de traînée et le régime
 d'écoulement.
+
+![Courbe Cd(Re) et point de fonctionnement du cas de référence](docs/cd.png)
 
 ## Modèle
 
 À la vitesse limite, la traînée équilibre le poids apparent :
 
-$$\frac{1}{2}\,\rho_f\,v_t^2\,C_d\,\frac{\pi d^2}{4} = \frac{\pi d^3}{6}\,|\rho_s-\rho_f|\,g$$
+$$\frac{1}{2} \rho_f v_t^2 C_d \frac{\pi d^2}{4} = \frac{\pi d^3}{6} |\rho_s-\rho_f| g$$
 
 Avec $Re = \rho_f v_t d/\mu$, il reste une seule inconnue, $Re$ :
 
-$$C_d(Re)\,Re^2 = \frac{4}{3}\,Ar, \qquad Ar = \frac{\rho_f\,|\rho_s-\rho_f|\,g\,d^3}{\mu^2}$$
+$$C_d(Re) Re^2 = \frac{4}{3} Ar, \qquad Ar = \frac{\rho_f |\rho_s-\rho_f| g d^3}{\mu^2}$$
 
 | Régime | Domaine | $C_d$ |
 |---|---|---|
-| Stokes | $Re < 0.1$ | $\frac{24}{Re}\,(1 + 0.15\,Re^{0.687})$ (Schiller-Naumann) |
+| Stokes | $Re < 0.1$ | $\frac{24}{Re} (1 + 0.15 Re^{0.687})$ (Schiller-Naumann) |
 | Intermédiaire | $0.1 \le Re < 1000$ | même formule |
 | Newton | $Re \ge 1000$ | $0.44$ |
 
 L'équation est résolue par la méthode de Brent (`scipy.optimize.brentq`) sur
-l'intervalle $[0,\ 2\sqrt{(4/3)\,Ar/0.438}]$. Comme $C_d \ge 0.438$ partout, la
-solution, quand elle existe, vérifie $Re \le \sqrt{(4/3)\,Ar/0.438}$ : elle est donc
+l'intervalle $[0,\ 2\sqrt{(4/3) Ar/0.438}]$. Comme $C_d \ge 0.438$ partout, la
+solution, quand elle existe, vérifie $Re \le \sqrt{(4/3) Ar/0.438}$ : elle est donc
 encadrée. Le cas sans solution exacte est décrit dans les [limites](#limites).
 
 ## Installation

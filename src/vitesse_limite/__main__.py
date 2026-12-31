@@ -24,6 +24,9 @@ def lire_arguments(argv=None):
     parser.add_argument(
         "--g", type=float, default=physique.G, help="pesanteur [m/s²] (défaut : 9.81)"
     )
+    parser.add_argument(
+        "--graphique", metavar="FICHIER", help="enregistre la courbe Cd(Re), ex. cd.png"
+    )
     return parser, parser.parse_args(argv)
 
 
@@ -57,10 +60,24 @@ def formater(resultat):
 def main(argv=None):
     parser, args = lire_arguments(argv)
     try:
-        resultat = calculer_vitesse_limite(**vars(args))
+        resultat = calculer_vitesse_limite(
+            d=args.d, rho_s=args.rho_s, rho_f=args.rho_f, mu=args.mu, g=args.g
+        )
     except ValueError as erreur:
         parser.error(str(erreur))  # message court et code de sortie 2
     print(formater(resultat))
+
+    if args.graphique:
+        try:
+            # Import local : matplotlib n'est requis que pour cette option.
+            from vitesse_limite.graphique import enregistrer
+
+            enregistrer(resultat, args.graphique)
+        except ImportError:
+            parser.error("--graphique nécessite matplotlib : pip install matplotlib")
+        except (OSError, ValueError) as erreur:
+            parser.error(f"graphique non enregistré : {erreur}")
+        print(f"Graphique          : {args.graphique}")
 
 
 if __name__ == "__main__":
